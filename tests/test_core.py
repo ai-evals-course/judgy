@@ -223,3 +223,11 @@ class TestEstimatePassRate:
 
         # Confidence interval should be reasonably narrow
         assert (upper - lower) < 0.2
+
+    def test_unlabeled_sampling_uncertainty(self):
+        np.random.seed(42)
+        test_labels = [1] * 20 + [0] * 20
+        theta_hat, lower, upper = estimate_success_rate(
+            test_labels, test_labels, [1] * 80 + [0] * 20, bootstrap_iterations=2000
+        )
+        assert lower < theta_hat < upper
