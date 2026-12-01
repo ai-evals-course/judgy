@@ -119,6 +119,7 @@ def estimate_success_rate(
 
     # Step 4: Bootstrap confidence interval
     test_size = len(test_labels)
+    unlabeled_size = len(unlabeled_preds)
     indices = np.arange(test_size)
     bootstrap_samples = []
 
@@ -149,7 +150,13 @@ def estimate_success_rate(
         if denom_bootstrap <= 0:
             continue
 
-        theta_bootstrap = (observed_pass_rate + tnr_bootstrap - 1) / denom_bootstrap
+        observed_pass_rate_bootstrap = np.random.choice(
+            unlabeled_preds, size=unlabeled_size, replace=True
+        ).mean()
+
+        theta_bootstrap = (
+            observed_pass_rate_bootstrap + tnr_bootstrap - 1
+        ) / denom_bootstrap
         bootstrap_samples.append(np.clip(theta_bootstrap, 0, 1))
 
     if not bootstrap_samples:
